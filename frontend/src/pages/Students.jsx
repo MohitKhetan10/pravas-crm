@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Plus, FileCheck2, FileX2, FileClock, KeyRound, Copy, Check } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Plus, FileCheck2, FileX2, FileClock, KeyRound, Copy, Check, Upload } from 'lucide-react';
 import api from '../lib/api';
 import Badge from '../components/Badge';
 import Modal from '../components/Modal';
@@ -83,6 +83,9 @@ function StudentDetailModal({ id, onClose, onChanged }) {
   const [portalCreds, setPortalCreds] = useState(null);
   const [copied, setCopied] = useState(false);
   const [granting, setGranting] = useState(false);
+  const [uploadingId, setUploadingId] = useState(null);
+  const fileInputRef = useRef(null);
+  const pendingDocRef = useRef(null);
 
   async function load() {
     if (!id) return setStudent(null);
@@ -99,6 +102,30 @@ function StudentDetailModal({ id, onClose, onChanged }) {
     await api.patch(`/students/${id}/documents/${docId}`, { status, rejectionReason });
     load();
     onChanged();
+  }
+
+  function triggerUpload(docId) {
+    pendingDocRef.current = docId;
+    fileInputRef.current?.click();
+  }
+
+  async function handleFileChosen(e) {
+    const file = e.target.files?.[0];
+    const docId = pendingDocRef.current;
+    if (!file || !docId) return;
+    setUploadingId(docId);
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+      await api.post(`/students/${id}/documents/${docId}/upload`, formData);
+      await load();
+      onChanged();
+    } catch (err) {
+      alert(err.response?.data?.error || 'Upload failed');
+    } finally {
+      setUploadingId(null);
+      e.target.value = '';
+    }
   }
 
   async function grantPortalAccess() {
@@ -145,6 +172,7 @@ function StudentDetailModal({ id, onClose, onChanged }) {
 
           {tab === 'documents' && (
             <div className="space-y-2">
+              <input ref={fileInputRef} type="file" className="hidden" onChange={handleFileChosen} accept=".pdf,.jpg,.jpeg,.png" />
               {student.documents.map((d) => {
                 const Icon = DOC_ICON[d.status] || FileClock;
                 return (
@@ -162,10 +190,17 @@ function StudentDetailModal({ id, onClose, onChanged }) {
                           <button onClick={() => setDocStatus(d.id, 'REJECTED')} className="text-xs font-semibold text-danger">Reject</button>
                         </>
                       )}
+                      {d.status !== 'VERIFIED' && d.status !== 'UPLOADED' && (
+                        <button onClick={() => triggerUpload(d.id)} disabled={uploadingId === d.id}
+                          className="flex items-center gap-1.5 bg-navy text-white px-2.5 py-1.5 rounded-lg text-xs font-semibold disabled:opacity-60">
+                          <Upload size={12} /> {uploadingId === d.id ? 'Uploading…' : 'Upload for them'}
+                        </button>
+                      )}
                     </div>
                   </div>
                 );
               })}
+              {!student.documents.length && <p className="text-sm text-muted">No document checklist for this student yet.</p>}
             </div>
           )}
 
