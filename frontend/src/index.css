@@ -1,0 +1,45 @@
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Inter:wght@400;500;600;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-display: 'Manrope', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+
+  --color-ink: #101728;
+  --color-navy: #1B2A4A;
+  --color-navy-light: #2D3F66;
+  --color-navy-soft: #EEF1F7;
+  --color-gold: #D9A62E;
+  --color-gold-soft: #F6E7BE;
+  --color-bg: #F7F7F4;
+  --color-card: #FFFFFF;
+  --color-border: #E5E4DE;
+  --color-success: #2F9E5B;
+  --color-success-soft: #E1F3E8;
+  --color-danger: #C1493D;
+  --color-danger-soft: #F8E6E3;
+  --color-muted: #6B7280;
+}
+
+html, body, #root { height: 100%; }
+
+body {
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+h1, h2, h3, h4, .font-display { font-family: var(--font-display); }
+
+/* subtle "pathway" stepper motif used on stage/kanban headers */
+.pathway-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--color-gold);
+  box-shadow: 0 0 0 3px var(--color-gold-soft);
+}
+
+::-webkit-scrollbar { height: 8px; width: 8px; }
+::-webkit-scrollbar-thumb { background: #D9D8D1; border-radius: 999px; }
+::-webkit-scrollbar-track { background: transparent; }
